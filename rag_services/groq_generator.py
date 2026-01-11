@@ -1,7 +1,7 @@
 import os
 from groq import Groq
 
-client = Groq(api_key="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")
+client = Groq(api_key="")
 
 def generate_college_content(context, query):
     if not context.strip():
