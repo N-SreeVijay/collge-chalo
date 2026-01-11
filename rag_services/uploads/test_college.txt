@@ -1,0 +1,12 @@
+Test Engineering College is a private college established in 2015.
+It is located in Pune, Maharashtra.
+The campus focuses on practical and industry-oriented education.
+
+
+The college offers B.Tech in Computer Science and Mechanical Engineering.
+It also offers MBA programs.
+
+
+The placement cell reports an average salary of 5.2 LPA.
+The highest package recorded is 15 LPA.
+Recruiters include Infosys, TCS, and Capgemini.

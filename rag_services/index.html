@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>College Information Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #2563eb;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    header p {
+      margin-top: 6px;
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    /* ACTION BAR */
+    .action-bar {
+      text-align: center;
+      margin-bottom: 30px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .action-bar label {
+      font-size: 16px;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    select {
+      padding: 12px 16px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 2px solid var(--secondary);
+      background-color: #ffffff;
+      color: var(--text);
+      min-width: 320px;
+    }
+
+    /* SECTION CARD */
+    .card {
+      background-color: var(--card);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--primary);
+      border-left: 5px solid var(--secondary);
+      padding-left: 12px;
+      font-size: 22px;
+    }
+
+    .card p {
+      line-height: 1.7;
+      font-size: 16px;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer span {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      select {
+        width: 100%;
+      }
+
+      header h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1>College Information Portal</h1>
+    <p>AI-Generated Content using RAG & Vector Database</p>
+  </header>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- SELECTION -->
+    <div class="action-bar">
+      <label for="collegeSelect">Select College</label>
+
+      <select id="collegeSelect" onchange="loadCollegeInfo()">
+        <option value="college_knowledge_abc">ABC Institute of Technology</option>
+        <option value="xyz_university">XYZ University</option>
+        <option value="college_knowledge_test">Test Engineering College</option>
+      </select>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="card">
+      <h2>University Overview</h2>
+      <p id="overview" class="loading">Loading overview...</p>
+    </div>
+
+    <!-- COURSES -->
+    <div class="card">
+      <h2>Courses Offered</h2>
+      <p id="courses" class="loading">Loading courses...</p>
+    </div>
+
+    <!-- PLACEMENTS -->
+    <div class="card">
+      <h2>Placements Overview</h2>
+      <p id="placements" class="loading">Loading placements...</p>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    Powered by <span>RAG Architecture</span> | Vector DB + Groq LLM
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    function loadCollegeInfo() {
+      const collegeId = document.getElementById("collegeSelect").value;
+
+      document.getElementById("overview").innerText = "Loading overview...";
+      document.getElementById("courses").innerText = "Loading courses...";
+      document.getElementById("placements").innerText = "Loading placements...";
+
+      fetch(`http://127.0.0.1:5000/api/college?college_id=${collegeId}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("overview").innerText =
+            data.overview || "No overview available";
+          document.getElementById("courses").innerText =
+            data.courses || "No courses available";
+          document.getElementById("placements").innerText =
+            data.placements || "No placement data available";
+        })
+        .catch(err => {
+          document.getElementById("overview").innerText = "Error loading data";
+          document.getElementById("courses").innerText = "";
+          document.getElementById("placements").innerText = "";
+          console.error(err);
+        });
+    }
+
+    /* 🚀 AUTO LOAD ON PAGE OPEN */
+    window.onload = loadCollegeInfo;
+  </script>
+
+</body>
+</html>

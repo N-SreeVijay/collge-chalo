@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course Details - EduMon</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #2563eb;
+            /* Blue */
+            --primary-dark: #1d4ed8;
+            --bg-dark: #f0f9ff;
+            /* Light Blue-ish White */
+            --bg-card: #ffffff;
+            /* White cards */
+            --text-light: #1e293b;
+            /* Dark Text */
+            --text-muted: #64748b;
+            /* Muted Slate */
+            --accent-cyan: #0891b2;
+            /* Darker Cyan for contrast */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a,
+        button,
+        select,
+        input,
+        .stream-card,
+        .apply-btn {
+            cursor: none;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: background 0.2s;
+        }
+
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(34, 211, 238, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s, top 0.15s ease-out, left 0.15s ease-out;
+        }
+
+        body.hovering .cursor-outline {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(34, 211, 238, 0.1);
+            border-color: rgba(34, 211, 238, 0.2);
+        }
+
+        body.hovering .cursor-dot {
+            background-color: white;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 60px;
+            position: relative;
+            background: transparent;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand svg {
+            width: 32px;
+            height: 32px;
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* DROPDOWN MENU */
+        .dropdown {
+            position: relative;
+            padding-bottom: 20px;
+            margin-bottom: -20px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            min-width: 180px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            z-index: 1000;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .dropdown-content a {
+            color: #1e293b;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f0f9ff;
+            color: var(--primary);
+            padding-left: 25px;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .login-btn-header {
+            background: white;
+            color: var(--primary);
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn-header:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        /* PAGE CONTENT */
+        .course-hero {
+            padding: 80px 60px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(2, 44, 67, 0) 0%, rgba(5, 59, 88, 0.5) 100%);
+        }
+
+        .course-hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+
+        .course-hero h1 span {
+            color: var(--primary);
+        }
+
+        .course-hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .details-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 60px 100px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent-cyan);
+            padding-left: 15px;
+            color: var(--text-light);
+            /* Update to dark text */
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            /* Lighter border for light theme */
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .streams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .stream-card {
+            background: var(--bg-card);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .stream-card:hover {
+            background: var(--bg-card);
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+
+        .stream-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+            display: inline-block;
+            background: rgba(37, 99, 235, 0.1);
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 50%;
+            text-align: center;
+        }
+
+        .stream-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .stream-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .apply-btn {
+            display: inline-block;
+            padding: 10px 24px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .stream-card:hover .apply-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .course-hero h1 {
+                font-size: 32px;
+            }
+
+            .details-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER (Consistent with Home) -->
+    <header>
+        <div class="brand-area">
+            <a href="index.html" style="text-decoration:none; color:inherit;">
+                <div class="brand">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2 .715V17a1 1 0 001 1z">
+                        </path>
+                    </svg>
+                    <span>EduMon</span>
+                </div>
+            </a>
+        </div>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" style="color:var(--accent-cyan);">Courses ▾</a>
+                    <div class="dropdown-content">
+                        <a href="course.html?type=btech">B.Tech</a>
+                        <a href="course.html?type=mtech">M.Tech</a>
+                        <a href="course.html?type=pharma">Pharma</a>
+                    </div>
+                </li>
+                <li><a href="#">Pages</a></li>
+                <li><a href="#">Categories</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <button class="login-btn-header">Login / Register</button>
+        </div>
+    </header>
+
+    <!-- DYNAMIC CONTENT AREA -->
+    <div id="course-content">
+        <!-- Hero -->
+        <section class="course-hero">
+            <h1 id="course-title">Loading...</h1>
+            <p id="course-desc">Please wait while we fetch the course details.</p>
+        </section>
+
+        <!-- Details -->
+        <div class="details-container">
+
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="course-duration">--</span>
+                    <span class="stat-label">Duration</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="course-eligibility">--</span>
+                    <span class="stat-label">Eligibility</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="course-seats">--</span>
+                    <span class="stat-label">Available Seats</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">95%</span>
+                    <span class="stat-label">Placement Rate</span>
+                </div>
+            </div>
+
+            <!-- Streams / Specializations -->
+            <div class="section-title">Specializations Offered</div>
+            <div class="streams-grid" id="streams-grid">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- COLLEGES SECTION -->
+            <div class="section-title" style="margin-top: 60px;">Top Colleges Offering This Course</div>
+
+            <div class="search-container" style="margin-bottom: 30px;">
+                <input type="text" id="college-search" placeholder="Search for colleges..."
+                    style="width: 100%; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; font-family: inherit;">
+            </div>
+
+            <div class="streams-grid" id="colleges-grid">
+                <!-- Colleges Rendered Here -->
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // DATA STORE
+        const db = {
+            // PORTAL CATEGORIES
+            btech: {
+                title: "Bachelor of Technology (B.Tech)",
+                desc: "A comprehensive 4-year undergraduate program designed to turn aspirants into engineering leaders. Choose from a variety of cutting-edge specializations.",
+                duration: "4 Years",
+                eligibility: "10+2 (PCM) > 60%",
+                seats: "1200+",
+                streams: [
+                    { name: "Computer Science (CSE)", icon: "💻", desc: "Master algorithms, AI, and full-stack development." },
+                    { name: "Electronics (ECE)", icon: "📡", desc: "Design microchips, communication systems, and IoT devices." },
+                    { name: "Mechanical Engg", icon: "⚙️", desc: "The evergreen branch dealing with thermodynamics and robotics." },
+                    { name: "Civil Engineering", icon: "🏗️", desc: "Build the world with structural engineering and construction." },
+                    { name: "Information Tech", icon: "☁️", desc: "Focus on software systems, cloud computing, and data management." },
+                    { name: "Biotechnology", icon: "🧬", desc: "Merge biology with technology for healthcare solutions." }
+                ]
+            },
+            mtech: {
+                title: "Master of Technology (M.Tech)",
+                desc: "Advanced postgraduate program for those who wish to specialize and drive research in their engineering fields.",
+                duration: "2 Years",
+                eligibility: "B.Tech / B.E > 60%",
+                seats: "300+",
+                streams: [
+                    { name: "Artificial Intelligence", icon: "🤖", desc: "Deep dive into Neural Networks and Machine Learning." },
+                    { name: "VLSI Design", icon: "🔋", desc: "Advanced circuit design and semiconductor technology." },
+                    { name: "Structural Engg", icon: "🌉", desc: "Advanced analysis of structures and earthquake engineering." },
+                    { name: "Thermal Engg", icon: "🔥", desc: "Specialization in heat transfer and energy systems." }
+                ]
+            },
+            pharma: {
+                title: "Pharmaceutical Sciences",
+                desc: "Explore the world of medicine, drug development, and healthcare with our top-tier Pharmacy programs.",
+                duration: "4 Years",
+                eligibility: "10+2 (PCB) > 60%",
+                seats: "150+",
+                streams: [
+                    { name: "B.Pharmacy", icon: "💊", desc: "Foundational course in drug properties and manufacturing." },
+                    { name: "Pharm.D", icon: "🩺", desc: "Doctor of Pharmacy - Clinical practice and patient care." },
+                    { name: "Drug Regulatory", icon: "📜", desc: "Laws and regulations governing the pharma industry." }
+                ]
+            },
+            mba: {
+                title: "Master of Business (MBA)",
+                desc: "Accelerate your career with a world-class MBA program focusing on leadership and innovation.",
+                duration: "2 Years",
+                eligibility: "Graduate > 50%",
+                seats: "200+",
+                streams: [
+                    { name: "Marketing", icon: "📢", desc: "Brand management and digital marketing strategies." },
+                    { name: "Operations", icon: "🏭", desc: "Supply chain logistics and process optimization." },
+                    { name: "Business Analytics", icon: "📊", desc: "Data-driven decision making." },
+                    { name: "Finance", icon: "💰", desc: "Investment banking, corporate finance, and accounting." }
+                ]
+            },
+            mbbs: {
+                title: "MBBS (Medicine)",
+                desc: "The gold standard in medical education. Become a certified doctor.",
+                duration: "5.5 Years",
+                eligibility: "NEET Qualified",
+                seats: "150",
+                streams: [
+                    { name: "General Medicine", icon: "🏥", desc: "Diagnosis and treatment of adult diseases." },
+                    { name: "Pediatrics", icon: "👶", desc: "Medical care of infants, children, and adolescents." },
+                    { name: "Surgery", icon: "🔪", desc: "Specialized training in surgical procedures." }
+                ]
+            },
+            diploma: {
+                title: "Polytechnic Diploma",
+                desc: "Practical, hands-on technical education for immediate industry employment.",
+                duration: "3 Years",
+                eligibility: "10th Pass",
+                seats: "400+",
+                streams: [
+                    { name: "Mechanical Diploma", icon: "🔧", desc: "Basics of machines and mechanics." },
+                    { name: "Civil Diploma", icon: "🧱", desc: "Construction and surveying basics." },
+                    { name: "Electrical Diploma", icon: "⚡", desc: "Wiring, circuits, and electrical safety." }
+                ]
+            },
+
+            // TOP CATEGORIES (Linked from Index)
+            cs: {
+                title: "Computer Science & Engineering",
+                desc: "The most sought-after field in the digital age. Learn about software, hardware, AI, and the future of computing.",
+                duration: "4 Years",
+                eligibility: "10+2 (Maths) > 60%",
+                seats: "500+",
+                streams: [
+                    { name: "Full Stack Dev", icon: "🌐", desc: "Build complete web and mobile applications." },
+                    { name: "Cyber Security", icon: "🔒", desc: "Protect systems and networks from digital attacks." },
+                    { name: "Cloud Computing", icon: "☁️", desc: "Architect scalable solutions on AWS/Azure/GCP." },
+                    { name: "Data Science", icon: "🧠", desc: "Analyze complex data to drive decision making." }
+                ]
+            },
+            business: {
+                title: "Business Management",
+                desc: "Develop leadership skills and business acumen to navigate the corporate world.",
+                duration: "3-5 Years",
+                eligibility: "10+2 or Grad",
+                seats: "400+",
+                streams: [
+                    { name: "BBA", icon: "📈", desc: "Bachelor of Business Administration." },
+                    { name: "Entrepreneurship", icon: "🚀", desc: "Start and manage your own business." },
+                    { name: "HR Management", icon: "🤝", desc: "Managing people and organizational culture." }
+                ]
+            },
+            arts: {
+                title: "Creative Arts & Design",
+                desc: "Unleash your creativity. From fine arts to digital design, explore your artistic potential.",
+                duration: "3-4 Years",
+                eligibility: "10+2 Any Stream",
+                seats: "100+",
+                streams: [
+                    { name: "Graphic Design", icon: "🎨", desc: "Visual storytelling through typography and imagery." },
+                    { name: "Fine Arts", icon: "🖌️", desc: "Traditional painting, sculpture, and contemporary art." },
+                    { name: "Animation", icon: "🎬", desc: "2D/3D animation and visual effects." },
+                    { name: "Fashion Design", icon: "👗", desc: "Apparel design and textile science." }
+                ]
+            },
+            medical: {
+                title: "Medical & Health Sciences",
+                desc: "Dedicate your life to saving others. Comprehensive medical and paramedical programs.",
+                duration: "5.5 Years",
+                eligibility: "NEET Qualified",
+                seats: "250+",
+                streams: [
+                    { name: "Nursing", icon: "🩹", desc: "Compassionate patient care and nursing science." },
+                    { name: "Physiotherapy", icon: "💪", desc: "Rehabilitation and physical therapy." },
+                    { name: "Lab Technician", icon: "🧪", desc: "Medical laboratary technology." }
+                ]
+            },
+            datascience: {
+                title: "Data Science & AI",
+                desc: "Learn to extract value from data. The future belongs to those who understand information.",
+                duration: "4 Years",
+                eligibility: "10+2 (Maths)",
+                seats: "200+",
+                streams: [
+                    { name: "Big Data", icon: "🗄️", desc: "Handling massive datasets with Hadoop/Spark." },
+                    { name: "Machine Learning", icon: "🧠", desc: "Predictive modeling and intelligent algorithms." },
+                    { name: "Data Viz", icon: "📉", desc: "Communicating insights through visual data." }
+                ]
+            },
+            marketing: {
+                title: "Marketing & Strategy",
+                desc: "Master the art of persuasion and market analysis.",
+                duration: "3 Years",
+                eligibility: "10+2 Any Stream",
+                seats: "150+",
+                streams: [
+                    { name: "Digital Marketing", icon: "📱", desc: "SEO, SEM, and Social Media Marketing." },
+                    { name: "Brand Mgmt", icon: "🏷️", desc: "Building and sustaining brand equity." },
+                    { name: "Sales", icon: "💼", desc: "Revenue generation and client relationships." }
+                ]
+            },
+            photography: {
+                title: "Photography & Media",
+                desc: "Capture the world through your lens. Professional training in photography and cinema.",
+                duration: "3 Years",
+                eligibility: "10+2 Any Stream",
+                seats: "60+",
+                streams: [
+                    { name: "Photojournalism", icon: "📸", desc: "Telling stories through news photography." },
+                    { name: "Fashion Photo", icon: "👗", desc: "Studio lighting and fashion shoots." },
+                    { name: "Cinematography", icon: "🎥", desc: "Camera techniques for film and video." }
+                ]
+            },
+            architecture: {
+                title: "Architecture & Planning",
+                desc: "Design the skylines of tomorrow. A blend of art, engineering, and history.",
+                duration: "5 Years",
+                eligibility: "NATA Qualified",
+                seats: "80+",
+                streams: [
+                    { name: "B.Arch", icon: "🏛️", desc: "Bachelor of Architecture." },
+                    { name: "Interior Design", icon: "🛋️", desc: "Designing functional and aesthetic interior spaces." },
+                    { name: "Urban Planning", icon: "🏙️", desc: "City planning and development." }
+                ]
+            }
+        };
+
+        // MOCK COLLEGE DATA (Simulating Backend)
+        const mockColleges = [
+            { name: "IIT Bombay", location: "Mumbai", rating: "5.0", fees: "₹2.5L/yr", type: ["btech", "mtech", "cs"] },
+            { name: "IIT Delhi", location: "Delhi", rating: "4.9", fees: "₹2.4L/yr", type: ["btech", "mtech", "cs"] },
+            { name: "BITS Pilani", location: "Pilani", rating: "4.8", fees: "₹4.5L/yr", type: ["btech", "mtech", "mba", "cs"] },
+            { name: "Vellore Institute of Tech", location: "Vellore", rating: "4.5", fees: "₹1.9L/yr", type: ["btech", "cs", "mechanical"] },
+            { name: "IIM Ahmedabad", location: "Ahmedabad", rating: "5.0", fees: "₹12L/yr", type: ["mba", "business"] },
+            { name: "AIIMS Delhi", location: "Delhi", rating: "5.0", fees: "₹1.5k/yr", type: ["mbbs", "medical"] },
+            { name: "NIFT Mumbai", location: "Mumbai", rating: "4.7", fees: "₹2.0L/yr", type: ["arts", "design"] },
+            { name: "Manipal University", location: "Manipal", rating: "4.4", fees: "₹3.5L/yr", type: ["btech", "mba", "pharma"] },
+            { name: "National Institute of Design", location: "Ahmedabad", rating: "4.9", fees: "₹2.5L/yr", type: ["arts"] },
+            { name: "Osmania Medical College", location: "Hyderabad", rating: "4.6", fees: "₹50k/yr", type: ["mbbs", "medical"] }
+        ];
+
+        // LOGIC
+        window.onload = function () {
+            // Create Cursor
+            const dot = document.createElement('div');
+            dot.className = 'cursor-dot';
+            const outline = document.createElement('div');
+            outline.className = 'cursor-outline';
+            document.body.appendChild(dot);
+            document.body.appendChild(outline);
+
+            window.addEventListener('mousemove', (e) => {
+                dot.style.left = `${e.clientX}px`;
+                dot.style.top = `${e.clientY}px`;
+                outline.style.left = `${e.clientX}px`;
+                outline.style.top = `${e.clientY}px`;
+            });
+
+            // Get param
+            const urlParams = new URLSearchParams(window.location.search);
+            const type = urlParams.get('type') || 'btech'; // Default to btech
+
+            const data = db[type];
+
+            if (data) {
+                document.getElementById('course-title').innerText = data.title;
+                document.getElementById('course-desc').innerText = data.desc;
+                document.getElementById('course-duration').innerText = data.duration;
+                document.getElementById('course-eligibility').innerText = data.eligibility;
+                document.getElementById('course-seats').innerText = data.seats;
+
+                const grid = document.getElementById('streams-grid');
+                if (data.streams.length > 0) {
+                    grid.innerHTML = data.streams.map(stream => `
+                        <div class="stream-card">
+                            <div class="stream-icon">${stream.icon}</div>
+                            <h3>${stream.name}</h3>
+                            <p>${stream.desc}</p>
+                            <a href="#" class="apply-btn">View Details</a>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = '<p class="text-muted">Loading specialization details for this category...</p>';
+                }
+
+
+                // Colleges Render & Search
+                const collegesGrid = document.getElementById('colleges-grid');
+                const searchInput = document.getElementById('college-search');
+
+                function renderColleges(filterText = '') {
+                    // Filter by course type first, then by search text
+                    const filtered = mockColleges.filter(col => {
+                        const matchesType = col.type.includes(type) || (type === 'cs' && col.type.includes('btech'));
+                        const matchesSearch = col.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                            col.location.toLowerCase().includes(filterText.toLowerCase());
+                        return matchesType && matchesSearch;
+                    });
+
+                    if (filtered.length === 0) {
+                        collegesGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:Center; color:#64748b;">No colleges found for "${filterText}" in this category.</div>`;
+                        return;
+                    }
+
+                    collegesGrid.innerHTML = filtered.map(col => {
+                        // Generate a simple slug for the ID (e.g. "IIT Bombay" -> "iit-bombay")
+                        const slug = col.name.toLowerCase().replace(/ /g, '-');
+
+                        return `
+                        <div class="stream-card">
+                            <div class="stream-icon" style="background:#f1f5f9; font-size:24px; color:#333;">🏛️</div>
+                            <h3>${col.name}</h3>
+                            <p style="margin-bottom:10px;">📍 ${col.location} | ⭐ ${col.rating}</p>
+                            <p style="font-size:13px; color:#2563eb;">Fees: ${col.fees}</p>
+                             <a href="college.html?id=${slug}" class="apply-btn">View Details</a>
+                        </div>
+                    `}).join('');
+                }
+
+                // Initial Render
+                renderColleges();
+
+                // Search Listener
+                searchInput.addEventListener('input', (e) => renderColleges(e.target.value));
+
+
+                // Attach hover listeners for new elements
+                setTimeout(() => {
+                    const interactables = document.querySelectorAll('a, button, select, input, .stream-card');
+                    interactables.forEach(el => {
+                        el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+                        el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+                    });
+                }, 100);
+            } else {
+                document.getElementById('course-content').innerHTML = `<div style="text-align:center; padding:100px;"><h1>Course Not Found</h1><p>The requested course category does not exist.</p></div>`;
+            }
+        };
+    </script>
+</body>
+
+</html>
